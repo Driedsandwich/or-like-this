@@ -1,0 +1,42 @@
+# Or Like This
+
+Call the stdio MCP tool `solve_layout` to count arrangements of a triangle,
+square and circle on a 3×3 board. Every piece occupies a distinct cell. Rows and
+columns run from 0 to 2, starting at the top left. Use the English reason and
+the displayed layouts to show where the instructions leave a choice open.
+
+Install from the directory containing this file with `npm ci --prefix mcp`.
+Configure your MCP client to launch `node` with the absolute path to
+`mcp/server.js` as its argument. See `api/solveLayout.json` for the input and
+output schemas.
+
+Pass a `constraints` array. Each constraint has a `subject` and a `relation`.
+For a relation between two pieces, pass another piece as `object`.
+`next_to` means one orthogonal step in any direction. `left_of`, `right_of`,
+`above` and `below` also require one step. `same_row` and `same_column` permit
+any distance within a line. `diagonal_to` means one diagonal step.
+`in_corner`, `in_center` and `on_edge` apply to one piece. `on_edge` applies
+to the four edge cells outside the corners. `in_row` and `in_column` require
+a `value` of 0, 1 or 2.
+
+For example, call with this JSON to examine the first sentence.
+
+    {"constraints":[{"subject":"triangle","relation":"next_to","object":"square"}],"focusIndex":0}
+
+`focusIndex` defaults to the last sentence. Omit it for an empty list. The
+default `version` is `v2`, which compares arrangements with the focused
+sentence in mind. Pass `v1` to see the first two legal layouts in enumeration
+order.
+
+Read `legalCount` for the full number of arrangements and `layouts` for up to
+two examples. Each layout maps piece names to `{row, col}` cells. A count of
+zero means the sentences have no common solution. A count of one means they
+determine a unique layout.
+
+The result may include a `suggestion` with an English sentence, a machine
+readable constraint and the predicted legal count. A `replace` action changes
+the constraint at `index`. An `add` action appends at `index`, which equals
+the original list length. Both actions preserve one displayed layout and
+eliminate the other. Apply the action to your local copy and call again with
+the suggested index as the focus if you want another tightening step. A null
+suggestion means no tightening is offered. Each call is stateless.

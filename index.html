@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two ways to follow the same instructions, then tighten a phrase and see which build still fits.">
+  <title>Or Like This</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./index.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i class="shape circle"></i><i class="shape square"></i><i class="shape triangle"></i>
+        </span>
+        <div class="brand-text">
+          <h1>Or Like This</h1>
+          <p>Same words, two valid builds.</p>
+        </div>
+      </div>
+      <button class="button next-example" type="button" id="next-example">
+        Try another example <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-label="Instructions">
+      <ol class="instruction-list" id="sentences"></ol>
+      <div class="sentence-panel" id="sentence-panel">
+        <p class="first-click" id="first-click">Click the underlined word to tighten it.</p>
+        <h2 class="focused-sentence" id="focused-sentence" tabindex="-1">
+          <span id="sentence-before">Put the triangle </span><button id="sentence-word" type="button" class="sentence-word" aria-describedby="first-click">next to</button><span id="sentence-after"> the square.</span>
+        </h2>
+        <div class="suggestion-row" id="suggestion-row">
+          <button class="suggestion-chip" type="button" id="apply-suggestion" hidden></button>
+          <button class="button" type="button" id="compare-remaining" hidden>Compare remaining layouts <span aria-hidden="true">→</span></button>
+          <p class="applied-edit" id="applied-edit" hidden></p>
+        </div>
+      </div>
+      <noscript><p>Enable JavaScript to compare layouts and try a tighter sentence.</p></noscript>
+    </section>
+
+    <section class="comparison" aria-label="Layout comparison">
+      <div class="comparison-bar">
+        <div class="status-pill" id="layout-status" role="status" aria-live="polite" aria-atomic="true">
+          <span class="status-mark" aria-hidden="true"><i></i><i></i></span>
+          <span id="legal-count"></span><span class="visually-hidden" id="comparison-announcement"></span>
+        </div>
+        <button class="button undo" id="undo" type="button" disabled>
+          <span aria-hidden="true">↶</span> Undo
+        </button>
+      </div>
+      <div class="boards" id="boards">
+        <article class="board-card" aria-labelledby="left-title">
+          <h2 id="left-title">You meant…</h2>
+          <div class="grid-slot"></div>
+          <p class="rejected-label" hidden>No longer fits</p>
+        </article>
+        <article class="board-card" aria-labelledby="right-title">
+          <h2 id="right-title">…or like this?</h2>
+          <div class="grid-slot"></div>
+          <p class="rejected-label" hidden>No longer fits</p>
+        </article>
+      </div>
+      <p class="empty-boards" id="empty-boards" hidden>No layout satisfies all the sentences.</p>
+    </section>
+
+    <details class="builder">
+      <summary>Add a sentence from dropdowns</summary>
+      <form id="sentence-form">
+        <div class="field">
+          <label for="subject">Piece</label>
+          <select id="subject"></select>
+        </div>
+        <div class="field">
+          <label for="relation">Relation</label>
+          <select id="relation"></select>
+        </div>
+        <div class="field" id="argument-field">
+          <label id="argument-name" for="argument">Other piece</label>
+          <select id="argument"></select>
+        </div>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Add sentence</button>
+          <button class="button" type="button" id="replace-sentence">Replace focused sentence</button>
+        </div>
+      </form>
+    </details>
+
+    <section class="agent-section" aria-labelledby="agent-heading">
+      <h2 id="agent-heading">How it works / for AI agents</h2>
+      <p>The solver finds every placement that follows the instructions. It compares up to two layouts for the focused sentence and suggests an edit that keeps one of those layouts.</p>
+      <ul class="agent-links">
+        <li><a href="./llms.txt">Agent guide</a></li>
+        <li><a href="./api/solveLayout.json">JSON schema</a></li>
+        <li><a href="./mcp/">MCP folder</a></li>
+      </ul>
+
+      <h3>Benchmark results</h3>
+      <p>Seed <code>20261208</code>. The same 200 ambiguous sets and focused sentences are used for both versions.</p>
+      <table class="benchmark">
+        <thead><tr><th scope="col">Metric</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A. A focused piece moves</th><td>100/200 (50.00%)</td><td>186/200 (93.00%)</td></tr>
+          <tr><th scope="row">A. Mean number of other pieces moved</th><td>0.720</td><td>0.200</td></tr>
+          <tr><th scope="row">B. First suggestion reduces legal count</th><td>200/200 (100.00%)</td><td>200/200 (100.00%)</td></tr>
+          <tr><th scope="row">B. Applied suggestions that reduce legal count</th><td>553/553 (100.00%)</td><td>560/560 (100.00%)</td></tr>
+          <tr><th scope="row">B. Cases reaching one layout</th><td>200/200</td><td>200/200</td></tr>
+          <tr><th scope="row">B. Median steps to one layout</th><td>3</td><td>3</td></tr>
+          <tr><th scope="row">B. P90 steps to one layout</th><td>4</td><td>4</td></tr>
+        </tbody>
+      </table>
+      <p>The reduction rate measures simulated edits. Human acceptance is unknown.</p>
+    </section>
+  </main>
+</body>
+</html>

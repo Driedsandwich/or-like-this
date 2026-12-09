@@ -1,0 +1,37 @@
+{
+  "seed": 20261208,
+  "caseCount": 200,
+  "casesByConstraintCount": {
+    "2": 67,
+    "3": 67,
+    "4": 66
+  },
+  "v1": {
+    "focusedDifferenceCount": 100,
+    "focusedDifferenceShare": 0.5,
+    "meanOtherPiecesMoved": 0.72,
+    "firstDropCount": 200,
+    "firstDropShare": 1,
+    "suggestionsApplied": 553,
+    "suggestionsThatDroppedCount": 553,
+    "suggestionDropShare": 1,
+    "resolved": 200,
+    "unresolved": 0,
+    "medianStepsToUnique": 3,
+    "p90StepsToUnique": 4
+  },
+  "v2": {
+    "focusedDifferenceCount": 186,
+    "focusedDifferenceShare": 0.93,
+    "meanOtherPiecesMoved": 0.2,
+    "firstDropCount": 200,
+    "firstDropShare": 1,
+    "suggestionsApplied": 560,
+    "suggestionsThatDroppedCount": 560,
+    "suggestionDropShare": 1,
+    "resolved": 200,
+    "unresolved": 0,
+    "medianStepsToUnique": 3,
+    "p90StepsToUnique": 4
+  }
+}

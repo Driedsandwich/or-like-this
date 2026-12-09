@@ -1,0 +1,8 @@
+{
+  "name": "two-ways-layout-mcp",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

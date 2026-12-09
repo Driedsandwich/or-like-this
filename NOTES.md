@@ -1,0 +1,8 @@
+# Notes
+
+- The board is fixed at 3×3 with one triangle, one square and one circle. Use the controlled vocabulary to describe their positions. Browser edits live in memory and a reload clears them.
+- v2 compares legal pairs in this order. It prefers movement in a named piece, then the greatest squared distance between the two relative offsets of a binary relation or the two cell positions of a unary relation, then fewer moves by other pieces. Enumeration order breaks remaining ties. A fixed focused piece can leave ambiguity elsewhere on the board.
+- A suggested replacement must imply the original sentence on this board. If a replacement cannot distinguish the examples, the solver can add a sentence. Suggestions favor the focused pieces and can address another piece when needed. Within the same priority, the solver prefers the candidate that leaves fewer legal layouts. Every suggestion retains exactly one of the two examples shown at that step.
+- The benchmark represents seeded, mechanically generated cases and a writer who always applies the suggestion. How learners interpret the examples, whether they accept the suggestions, and whether their writing improves are unknown.
+- Browser verification used Chromium 156.0.8078.4 on a local static host under the `/files/` path. Behavior on other browsers and a live GitHub Pages deployment is unverified.
+- Verified the MCP stdio server with Node.js v26.13.0 and SDK 1.32.2. A fresh MCP installation needs npm registry access or a populated npm cache. The install and stdio smoke test also passed in offline mode after populating the cache. The core, benchmark, tests and static page have no package installation step.

@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "solve_layout input or output",
+  "oneOf": [
+    { "$ref": "#/definitions/input" },
+    { "$ref": "#/definitions/output" }
+  ],
+  "definitions": {
+    "piece": {
+      "enum": ["triangle", "square", "circle"]
+    },
+    "coordinate": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "constraint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subject", "relation", "object"],
+          "properties": {
+            "subject": { "$ref": "#/definitions/piece" },
+            "relation": {
+              "enum": ["next_to", "left_of", "right_of", "above", "below", "same_row", "same_column", "diagonal_to"]
+            },
+            "object": { "$ref": "#/definitions/piece" }
+          },
+          "not": {
+            "anyOf": [
+              { "properties": { "subject": { "const": "triangle" }, "object": { "const": "triangle" } } },
+              { "properties": { "subject": { "const": "square" }, "object": { "const": "square" } } },
+              { "properties": { "subject": { "const": "circle" }, "object": { "const": "circle" } } }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subject", "relation"],
+          "properties": {
+            "subject": { "$ref": "#/definitions/piece" },
+            "relation": { "enum": ["in_corner", "in_center", "on_edge"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subject", "relation", "value"],
+          "properties": {
+            "subject": { "$ref": "#/definitions/piece" },
+            "relation": { "enum": ["in_row", "in_column"] },
+            "value": { "$ref": "#/definitions/coordinate" }
+          }
+        }
+      ]
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "col"],
+      "properties": {
+        "row": { "$ref": "#/definitions/coordinate" },
+        "col": { "$ref": "#/definitions/coordinate" }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "description": "Each named piece occupies a distinct cell.",
+      "additionalProperties": false,
+      "required": ["triangle", "square", "circle"],
+      "properties": {
+        "triangle": { "$ref": "#/definitions/cell" },
+        "square": { "$ref": "#/definitions/cell" },
+        "circle": { "$ref": "#/definitions/cell" }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "index", "constraint", "sentence", "legalCount"],
+      "properties": {
+        "action": { "enum": ["replace", "add"] },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Replace the constraint at this 0-based index, or append at the index equal to the original list length."
+        },
+        "constraint": { "$ref": "#/definitions/constraint" },
+        "sentence": { "type": "string" },
+        "legalCount": { "type": "integer", "minimum": 1, "maximum": 503 }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraints"],
+      "properties": {
+        "constraints": { "type": "array", "items": { "$ref": "#/definitions/constraint" } },
+        "focusIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index into constraints. Defaults to the last sentence when a sentence exists. Omit for an empty list."
+        },
+        "version": {
+          "enum": ["v1", "v2"],
+          "default": "v2",
+          "description": "v1 selects the first two legal layouts. v2 prioritizes differences involving the focused sentence."
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legalCount", "layouts", "reason", "suggestion"],
+      "properties": {
+        "legalCount": { "type": "integer", "minimum": 0, "maximum": 504 },
+        "layouts": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/layout" }
+        },
+        "reason": { "type": "string" },
+        "suggestion": {
+          "oneOf": [
+            { "$ref": "#/definitions/suggestion" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}
