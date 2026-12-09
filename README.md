@@ -69,9 +69,14 @@ White and deep navy carry the main contrast; one cobalt accent marks everything 
 
 ## Built during the event
 
-Built by one student during the Peninsula Innovation Hackathon (December 2026): the solver, tests, benchmark, the v1-to-v2 improvement, the web page and the agent interface. No third-party code, images, fonts or data are included in the website; the optional MCP server installs the open-source MCP TypeScript SDK (`@modelcontextprotocol/sdk`) from npm.
+Solo entry by one student. Everything in this repository was made during the event (December 2026), with AI agents doing most of the generation under the entrant's account:
 
-AI coding assistants were used for idea exploration, code generation, testing, and copy editing.
+- **Idea exploration:** Claude (Anthropic), GPT-6.2 via Codex (OpenAI), Gemini 4 (Google) and Grok 4.7 (xAI) proposed ideas; the ideas were scored blind and this one was chosen.
+- **Code generation and testing:** Codex (OpenAI, GPT-6.2) wrote the solver, tests, benchmark, web page and MCP server; Claude Code (Anthropic) checked the results, re-ran the tests and benchmark, and fixed the opening example so that every rule is visible on screen.
+- **Design:** screen mock-ups were generated with an image model through Codex and chosen by a blind first-look test; the screenshots in this repository are real captures of the page.
+- **Copy editing:** the README and submission text were drafted with ChatGPT (OpenAI) and Claude (Anthropic) and reviewed by several AI models (OpenAI, DeepSeek, Alibaba Qwen, Anthropic).
+
+No AI model runs inside the tool. The website uses no third-party code, images, fonts or data. The separate MCP server for AI agents depends on the open-source MCP TypeScript SDK, installed from npm.
 
 ## Screenshots
 
