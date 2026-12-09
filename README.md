@@ -1,68 +1,85 @@
 # Or Like This
 
-Same words, two valid builds.
+**Same words, two valid builds.**
 
-Or Like This is a student hackathon project about writing precise instructions. It compares ways to arrange a circle, square, and triangle on a 3×3 board. Choose a numbered instruction to focus the comparison. Click the underlined phrase or its suggestion chip to tighten the wording. The board that no longer fits fades, and the status updates. Use **Undo** to restore the previous state or **Try another example** to cycle through four examples. The dropdown builder below the boards can add a sentence or replace the focused one.
+Live demo: https://driedsandwich.github.io/or-like-this/
 
-The opening example has five visible sentences. With “next to,” two layouts satisfy all five sentences. Applying the solver’s suggested wording, “left of,” leaves one valid layout. The app stores edits for the current page session.
+When you write placement instructions for someone else (craft-class steps, a board-game setup, a lab bench layout), the words can allow more than one result. The reader follows every sentence and still builds something you did not mean. Or Like This shows you that second result before anyone builds it.
 
-## Visual design
+## The one interaction
 
-White and deep navy provide the main value contrast, cobalt marks actions and keyboard focus, and the pieces remain distinct in grayscale by shape.
+The demo uses three pieces (circle, square, triangle) on a 3×3 board and a small set of sentences such as “Put the triangle next to the square.”
 
-## Run locally or deploy
+1. Pick one of the numbered sentences. It appears large, with its loose word underlined.
+2. Two boards appear side by side: **“You meant…”** and **“…or like this?”**. Both obey every sentence, but they differ in the piece your sentence talks about.
+3. Click the underlined word, or the button under it that offers a tighter word (for example “next to → left of”). The sentence is rewritten, the board that no longer fits fades out, and the counter shows how many layouts are still possible.
+4. When the counter reads **1 valid layout — unambiguous**, the instructions can only be built one way.
 
-From the output's `files/` directory, serve the static files with Python. The site uses ES modules. For a downloaded copy, use the local server to load them over HTTP if you started from a `file://` URL.
+The opening example has five sentences on screen and nothing hidden. With “next to”, exactly two layouts obey all five; after the suggested “left of”, exactly one does. **Undo** steps back, **Try another example** cycles through four examples, and the sentence builder below the boards lets you add a sentence or replace the selected one. Edits are not saved after you close the page.
 
-```sh
-python3 -m http.server 8000
-```
+## How it works
 
-Open [http://localhost:8000/](http://localhost:8000/) in your browser. For GitHub Pages, publish the contents of `files/` as the site root. The HTML, styles, scripts, and agent links use relative paths, including for a project site served under a repository path. The browser app has no dependencies to install and runs entirely from the static files.
+Plain JavaScript in the browser: no server, no network, and no AI model at runtime. The solver lists all 504 ways to place the three pieces in different cells and keeps the ones that obey every sentence. From those it picks the pair that best shows why the selected sentence is loose, and it proposes a tighter word from the same vocabulary.
 
-## Tests and benchmark
+## Built, tested, improved
 
-Run both commands from `files/`.
+The first version (v1) showed the first two valid layouts it found. That often moved pieces the selected sentence was not about, so the difference was hard to see. The second version (v2) picks the pair in which the piece named by the selected sentence moves and as few other pieces as possible move.
 
-```sh
-node --test
-node bench/run.js
-```
+Both versions were measured on the same 200 machine-generated loose instruction sets (fixed random seed `20261208`, so anyone gets the same sets).
 
-The eight solver tests pass. The following values are reproduced by the benchmark.
-
-Seed `20261208`. The same 200 ambiguous sets and focused sentences are used for both versions.
-
-| Metric | v1 | v2 |
+| Measure | v1 | v2 |
 | --- | ---: | ---: |
-| A. A focused piece moves | 100/200 (50.00%) | 186/200 (93.00%) |
-| A. Mean number of other pieces moved | 0.720 | 0.200 |
-| B. First suggestion reduces legal count | 200/200 (100.00%) | 200/200 (100.00%) |
-| B. Applied suggestions that reduce legal count | 553/553 (100.00%) | 560/560 (100.00%) |
-| B. Cases reaching one layout | 200/200 | 200/200 |
-| B. Median steps to one layout | 3 | 3 |
-| B. P90 steps to one layout | 4 | 4 |
+| The piece named by the selected sentence moves between the two boards | 100/200 (50.00%) | 186/200 (93.00%) |
+| Average number of *other* pieces that move (lower is clearer) | 0.720 | 0.200 |
+| The first suggested word reduces the number of valid layouts | 200/200 (100.00%) | 200/200 (100.00%) |
+| Every applied suggestion reduces the number of valid layouts | 553/553 (100.00%) | 560/560 (100.00%) |
+| Following the suggestions reaches exactly one layout | 200/200 | 200/200 |
+| Suggestions needed to reach one layout: median / 90th percentile | 3 / 4 | 3 / 4 |
 
-The reduction rate measures simulated edits. Human acceptance is unknown. See [the full benchmark report](bench/RESULTS.md) for the methodology.
+(In the fourth row, 553 and 560 are the total number of suggestions applied across the 200 sets.) These numbers come from simulated edits. The effect on real people writing instructions has not been measured yet; a small study with people writing real instructions is the next step.
 
-## Agent interface
+Reproduce from the repository root:
 
-The [agent guide](llms.txt) describes the vocabulary. The [JSON schema](api/solveLayout.json) defines the input and output for `solve_layout`. The [MCP folder](mcp/) links to the stdio implementation and its locked dependencies. The tool returns the full valid count, up to two layouts, an explanation, and a tightening suggestion when one is available.
+```sh
+node --test        # 8 solver tests
+node bench/run.js  # prints the table above; method in bench/RESULTS.md
+```
 
-To use the stdio server, run `npm ci --prefix mcp` from `files/`. Configure the MCP client to launch `node` with the absolute path to `mcp/server.js` as its argument. The website and the MCP tool use the same solver.
+## For AI agents
 
-## Hackathon entry work
+The same solver is available to agents that write instructions and want to check them for more than one valid layout:
 
-The existing solver, eight tests, benchmark, and agent interface were carried forward into the static submission. This build added the comparison interface, interactive wording edits, undo, example sets, a secondary dropdown builder, responsive styling, and browser captures.
+- [llms.txt](llms.txt): the sentence vocabulary and how to call the solver.
+- [api/solveLayout.json](api/solveLayout.json): JSON Schema for the input (sentences, selected index) and output (number of valid layouts, up to two example layouts, an explanation, and a tighter-word suggestion).
+- [mcp/](mcp/): a Model Context Protocol server over stdio with one tool, `solve_layout`. Install with `npm ci --prefix mcp`, then add a server entry to your MCP client's configuration whose command is `node` and whose argument is the absolute path to `mcp/server.js`.
 
-### AI-tool credit
+## Run locally
+
+The site uses ES modules, so serve it over HTTP instead of opening the file directly:
+
+```sh
+python3 -m http.server 8000   # from the repository root
+```
+
+Then open http://localhost:8000/. Nothing needs to be installed for the website.
+
+## Design notes
+
+White and deep navy carry the main contrast; one cobalt accent marks everything you can click and the keyboard focus. The pieces differ by shape, so they stay distinct in greyscale and for colour-blind viewers. The page works with the keyboard (Tab to the sentence, Enter on the suggestion), respects reduced-motion settings, and fits a 360-pixel-wide phone.
+
+## Built during the event
+
+Built by one student during the Peninsula Innovation Hackathon (December 2026): the solver, tests, benchmark, the v1-to-v2 improvement, the web page and the agent interface. No third-party code, images, fonts or data are included in the website; the optional MCP server installs the open-source MCP TypeScript SDK (`@modelcontextprotocol/sdk`) from npm.
 
 AI coding assistants were used for idea exploration, code generation, testing, and copy editing.
 
 ## Screenshots
 
-The [opening screen](screenshots/01-first-screen.png) shows both boards. The [edited screen](screenshots/02-after-click.png) shows the rejected layout faded. The [mobile capture](screenshots/03-mobile.png) shows the opening and scrolled positions of a 360 CSS-pixel viewport side by side in a 1280×800 PNG. A [short walkthrough](screenshots/04-walkthrough.gif) shows the click and its result.
+- [Opening screen](screenshots/01-first-screen.png): two valid layouts.
+- [After the click](screenshots/02-after-click.png): one layout left; the other is faded.
+- [Phone width](screenshots/03-mobile.png): the same page at 360 pixels wide.
+- [Walkthrough (4 s)](screenshots/04-walkthrough.gif): the click and its result.
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE)

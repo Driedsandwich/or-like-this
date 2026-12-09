@@ -14,7 +14,7 @@ const tool = {
   annotations: { readOnlyHint: true, openWorldHint: false },
 };
 
-const server = new Server({ name: "two-ways-to-build-it", version: "1.0.0" }, {
+const server = new Server({ name: "or-like-this", version: "1.0.0" }, {
   capabilities: { tools: {} },
 });
 
